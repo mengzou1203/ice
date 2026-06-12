@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>⛸️ {{ shop.name }}</h1>
+  <p class="hero-sub">{{ shop.slogan }}</p>
+  <p class="hero-hours">营业时间：{{ shop.hours }}</p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="{{ url_for('shop.products') }}">立即选购</a>
+    {% if not vip_active %}
+      <a class="btn btn-ghost" href="{{ url_for('shop.vip') }}">开通会员享折扣</a>
+    {% endif %}
+  </div>
+  {% if current_user and vip_active %}
+    <p class="vip-tag">🌟 您是会员，全场享会员价（至 {{ current_user.vip_expire }}）</p>
+  {% endif %}
+</section>
+
+<h2 class="section-title">热门推荐</h2>
+<div class="grid">
+  {% for p in featured %}
+    <a class="card product-card" href="{{ url_for('shop.product_detail', pid=p.id) }}">
+      <div class="product-emoji">{{ p.emoji }}</div>
+      <div class="product-name">{{ p.name }}</div>
+      <div class="product-cat">{{ p.category }}</div>
+      <div class="price-row">
+        {% if vip_active %}
+          <span class="price">¥{{ '%.0f'|format(p.vip_price) }}</span>
+          <span class="price-old">¥{{ '%.0f'|format(p.price) }}</span>
+        {% else %}
+          <span class="price">¥{{ '%.0f'|format(p.price) }}</span>
+          <span class="price-vip">会员 ¥{{ '%.0f'|format(p.vip_price) }}</span>
+        {% endif %}
+      </div>
+    </a>
+  {% endfor %}
+</div>
+
+<div class="info-card">
+  <h3>到店信息</h3>
+  <p>📍 {{ shop.address }}</p>
+  <p>📞 {{ shop.phone }}</p>
+  <p class="muted">线上下单 → 生成核销码 → 到店出示付款，简单方便。</p>
+</div>
+{% endblock %}

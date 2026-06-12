@@ -1,0 +1,5 @@
+# 冰纷溜冰场 依赖
+# 安装：pip install -r requirements.txt
+# （本机原型把它们装在 .libs/，部署时正常 pip 安装即可）
+Flask>=3.0,<3.1
+gunicorn>=21.0   # 生产部署用；本地开发可不装

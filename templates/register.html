@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}注册 · {{ shop.name }}{% endblock %}
+{% block content %}
+<h2 class="section-title">注册</h2>
+<form method="post" action="{{ url_for('auth.register') }}" class="auth-form">
+  <label class="field">手机号
+    <input type="text" name="phone" required autofocus>
+  </label>
+  <label class="field">昵称（可选）
+    <input type="text" name="name">
+  </label>
+  <label class="field">密码（至少4位）
+    <input type="password" name="password" required>
+  </label>
+  <label class="field">确认密码
+    <input type="password" name="password2" required>
+  </label>
+  <button class="btn btn-primary btn-block">注册</button>
+</form>
+<p class="muted center">已有账号？<a href="{{ url_for('auth.login') }}">去登录</a></p>
+{% endblock %}

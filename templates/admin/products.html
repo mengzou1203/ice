@@ -1,0 +1,29 @@
+{% extends "admin/base_admin.html" %}
+{% block content %}
+<div class="head-row">
+  <h2 class="section-title">商品管理</h2>
+  <a class="btn btn-primary btn-small" href="{{ url_for('admin.product_new') }}">+ 新增商品</a>
+</div>
+
+<table class="data-table">
+  <thead><tr><th>商品</th><th>分类</th><th>价格</th><th>会员价</th><th>库存</th><th>状态</th><th>操作</th></tr></thead>
+  <tbody>
+    {% for p in items %}
+      <tr class="{% if not p.is_active %}row-off{% endif %}">
+        <td>{{ p.emoji }} {{ p.name }}</td>
+        <td>{{ p.category }}</td>
+        <td>¥{{ '%.2f'|format(p.price) }}</td>
+        <td>¥{{ '%.2f'|format(p.vip_price) }}</td>
+        <td>{{ '不限' if p.stock < 0 else p.stock }}</td>
+        <td>{{ '在售' if p.is_active else '下架' }}</td>
+        <td>
+          <a class="btn btn-small btn-ghost" href="{{ url_for('admin.product_edit', pid=p.id) }}">编辑</a>
+          <form method="post" action="{{ url_for('admin.product_toggle', pid=p.id) }}" style="display:inline">
+            <button class="btn btn-small btn-ghost">{{ '下架' if p.is_active else '上架' }}</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

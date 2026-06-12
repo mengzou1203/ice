@@ -1,0 +1,39 @@
+{% extends "admin/base_admin.html" %}
+{% block content %}
+<a class="back-link" href="{{ url_for('admin.products') }}">← 商品管理</a>
+<h2 class="section-title">{{ '编辑商品' if p else '新增商品' }}</h2>
+
+<form method="post" class="auth-form">
+  <label class="field">名称
+    <input type="text" name="name" required value="{{ p.name if p else '' }}">
+  </label>
+  <label class="field">分类
+    <select name="category">
+      {% for c in categories %}
+        <option value="{{ c }}" {% if p and p.category==c %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <div class="field-row">
+    <label class="field">普通价(元)
+      <input type="number" step="0.01" name="price" required value="{{ '%.2f'|format(p.price) if p else '' }}">
+    </label>
+    <label class="field">会员价(元)
+      <input type="number" step="0.01" name="vip_price" required value="{{ '%.2f'|format(p.vip_price) if p else '' }}">
+    </label>
+  </div>
+  <label class="field">库存（-1 表示不限量）
+    <input type="number" name="stock" value="{{ p.stock if p else 0 }}">
+  </label>
+  <label class="field">图标 emoji
+    <input type="text" name="emoji" value="{{ p.emoji if p else '🛒' }}">
+  </label>
+  <label class="field">描述
+    <input type="text" name="description" value="{{ p.description if p else '' }}">
+  </label>
+  <label class="check">
+    <input type="checkbox" name="is_active" {% if (not p) or p.is_active %}checked{% endif %}> 上架在售
+  </label>
+  <button class="btn btn-primary btn-block">保存</button>
+</form>
+{% endblock %}

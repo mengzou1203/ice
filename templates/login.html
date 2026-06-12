@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}登录 · {{ shop.name }}{% endblock %}
+{% block content %}
+<h2 class="section-title">登录</h2>
+<form method="post" action="{{ url_for('auth.login') }}" class="auth-form">
+  <label class="field">手机号
+    <input type="text" name="phone" required autofocus>
+  </label>
+  <label class="field">密码
+    <input type="password" name="password" required>
+  </label>
+  <button class="btn btn-primary btn-block">登录</button>
+</form>
+<p class="muted center">还没有账号？<a href="{{ url_for('auth.register') }}">立即注册</a></p>
+{% endblock %}

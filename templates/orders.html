@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}我的订单 · {{ shop.name }}{% endblock %}
+{% block content %}
+<h2 class="section-title">我的订单</h2>
+
+{% set status_map = {'pending':'待付款','paid':'已完成','cancelled':'已取消'} %}
+{% if not orders %}
+  <p class="muted">还没有订单。</p>
+  <a class="btn btn-primary" href="{{ url_for('shop.products') }}">去下单</a>
+{% else %}
+  <div class="order-list">
+    {% for o in orders %}
+      <a class="card order-row" href="{{ url_for('shop.order_detail', oid=o.id) }}">
+        <div>
+          <div class="order-id">订单 #{{ o.id }} <span class="tag tag-{{ o.type }}">{{ '会员' if o.type=='vip' else '商品' }}</span></div>
+          <div class="muted">{{ o.created_at }}</div>
+        </div>
+        <div class="order-right">
+          <div class="price">¥{{ '%.2f'|format(o.total) }}</div>
+          <div class="status-pill status-{{ o.status }}">{{ status_map[o.status] }}</div>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "admin/base_admin.html" %}
+{% block content %}
+<h2 class="section-title">会员 / 顾客管理</h2>
+
+<table class="data-table">
+  <thead><tr><th>#</th><th>顾客</th><th>会员</th><th>到期日</th><th>注册时间</th><th></th></tr></thead>
+  <tbody>
+    {% for m in members %}
+      <tr>
+        <td>{{ m.id }}</td>
+        <td>{{ m.name }}<br><span class="muted">{{ m.phone }}</span></td>
+        <td>
+          {% if m.is_vip and m.vip_expire and m.vip_expire >= today %}
+            <span class="status-pill status-paid">会员</span>
+          {% else %}
+            <span class="muted">普通</span>
+          {% endif %}
+        </td>
+        <td>{{ m.vip_expire or '—' }}</td>
+        <td class="muted">{{ m.created_at[:10] }}</td>
+        <td><a class="btn btn-small btn-ghost" href="{{ url_for('admin.member_detail', uid=m.id) }}">详情</a></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="muted center">还没有顾客</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

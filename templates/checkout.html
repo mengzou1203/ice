@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}结算 · {{ shop.name }}{% endblock %}
+{% block content %}
+<h2 class="section-title">确认订单</h2>
+
+<div class="cart-list">
+  {% for ln in lines %}
+    <div class="cart-row">
+      <span class="cart-emoji">{{ ln.product.emoji }}</span>
+      <div class="cart-info">
+        <div class="cart-name">{{ ln.product.name }}</div>
+        <div class="muted">¥{{ '%.2f'|format(ln.unit) }} × {{ ln.qty }}</div>
+      </div>
+      <span class="cart-subtotal">¥{{ '%.2f'|format(ln.subtotal) }}</span>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="checkout-total">应付合计：<b class="price big">¥{{ '%.2f'|format(total) }}</b></div>
+
+<form method="post" action="{{ url_for('shop.checkout') }}">
+  <label class="field">备注（可选）
+    <input type="text" name="note" placeholder="如：到店时间 / 特殊需求">
+  </label>
+  <div class="pay-note">
+    💡 下单后生成 <b>核销码</b>，到店出示给店员，付现金或扫码付款即可。
+  </div>
+  <button class="btn btn-primary btn-block">提交订单</button>
+</form>
+{% endblock %}

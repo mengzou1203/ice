@@ -1,0 +1,15 @@
+# 本地依赖（用 requirements.txt 重装，不入库）
+.libs/
+
+# 数据库（含真实数据，不上传）
+iceshop.db
+*.db
+
+# Python 缓存
+__pycache__/
+*.pyc
+*.pyo
+
+# 日志 / 临时
+*.log
+.DS_Store

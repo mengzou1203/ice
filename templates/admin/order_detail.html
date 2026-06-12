@@ -1,0 +1,43 @@
+{% extends "admin/base_admin.html" %}
+{% block content %}
+<a class="back-link" href="{{ url_for('admin.orders') }}">← 订单列表</a>
+<h2 class="section-title">订单 #{{ o.id }}</h2>
+
+{% set status_map = {'pending':'待付款','paid':'已完成','cancelled':'已取消'} %}
+<div class="status-banner status-{{ o.status }}">状态：{{ status_map[o.status] }}</div>
+
+<div class="card pad">
+  <p>核销码：<b class="mono">{{ o.pickup_code }}</b></p>
+  <p>顾客：{{ o.name }}（{{ o.phone }}）</p>
+  <p>类型：{{ '会员开通' if o.type=='vip' else '商品订单' }}</p>
+  <p>金额：<b>¥{{ '%.2f'|format(o.total) }}</b></p>
+  <p class="muted">下单：{{ o.created_at }}{% if o.paid_at %} · 收款：{{ o.paid_at }}{% endif %}</p>
+  {% if o.note %}<p class="muted">备注：{{ o.note }}</p>{% endif %}
+</div>
+
+{% if o.type == 'vip' and plan %}
+  <div class="card pad"><h3>{{ plan.name }}</h3><p>{{ plan.description }} · {{ plan.duration_days }} 天</p></div>
+{% elif items %}
+  <table class="data-table">
+    <thead><tr><th>商品</th><th>单价</th><th>数量</th><th>小计</th></tr></thead>
+    <tbody>
+      {% for it in items %}
+        <tr><td>{{ it.name_snapshot }}</td><td>¥{{ '%.2f'|format(it.price_snapshot) }}</td>
+            <td>{{ it.qty }}</td><td>¥{{ '%.2f'|format(it.price_snapshot * it.qty) }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+
+{% if o.status == 'pending' %}
+  <div class="action-bar">
+    <form method="post" action="{{ url_for('admin.order_confirm', oid=o.id) }}">
+      <button class="btn btn-primary">✅ 确认收款{{ '并开通会员' if o.type=='vip' else '' }}</button>
+    </form>
+    <form method="post" action="{{ url_for('admin.order_cancel', oid=o.id) }}"
+          onsubmit="return confirm('确定取消该订单？');">
+      <button class="btn btn-ghost">取消订单</button>
+    </form>
+  </div>
+{% endif %}
+{% endblock %}

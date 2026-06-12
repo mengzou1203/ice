@@ -1,0 +1,43 @@
+{% extends "admin/base_admin.html" %}
+{% block content %}
+<h2 class="section-title">订单管理</h2>
+
+<form method="get" action="{{ url_for('admin.orders') }}" class="filter-bar">
+  <input type="text" name="code" value="{{ code }}" placeholder="输入核销码快速查找">
+  <button class="btn btn-small btn-primary">查找</button>
+</form>
+
+<div class="cat-tabs">
+  <a class="cat-tab {% if not status %}active{% endif %}" href="{{ url_for('admin.orders') }}">全部</a>
+  <a class="cat-tab {% if status=='pending' %}active{% endif %}" href="{{ url_for('admin.orders', status='pending') }}">待收款</a>
+  <a class="cat-tab {% if status=='paid' %}active{% endif %}" href="{{ url_for('admin.orders', status='paid') }}">已完成</a>
+  <a class="cat-tab {% if status=='cancelled' %}active{% endif %}" href="{{ url_for('admin.orders', status='cancelled') }}">已取消</a>
+</div>
+
+{% set status_map = {'pending':'待付款','paid':'已完成','cancelled':'已取消'} %}
+<table class="data-table">
+  <thead><tr><th>#</th><th>核销码</th><th>类型</th><th>顾客</th><th>金额</th><th>状态</th><th>操作</th></tr></thead>
+  <tbody>
+    {% for o in orders %}
+      <tr>
+        <td>{{ o.id }}</td>
+        <td><b class="mono">{{ o.pickup_code }}</b></td>
+        <td>{{ '会员' if o.type=='vip' else '商品' }}</td>
+        <td>{{ o.name }}<br><span class="muted">{{ o.phone }}</span></td>
+        <td>¥{{ '%.2f'|format(o.total) }}</td>
+        <td><span class="status-pill status-{{ o.status }}">{{ status_map[o.status] }}</span></td>
+        <td>
+          {% if o.status == 'pending' %}
+            <form method="post" action="{{ url_for('admin.order_confirm', oid=o.id) }}" style="display:inline">
+              <button class="btn btn-small btn-primary">确认收款</button>
+            </form>
+          {% endif %}
+          <a class="btn btn-small btn-ghost" href="{{ url_for('admin.order_detail', oid=o.id) }}">详情</a>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="muted center">没有订单</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

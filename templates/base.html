@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ shop.name }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('shop.home') }}">⛸️ {{ shop.name }}</a>
+    <nav class="topnav">
+      <a href="{{ url_for('shop.products') }}">商品</a>
+      <a href="{{ url_for('shop.vip') }}">会员</a>
+      <a class="cart-link" href="{{ url_for('shop.cart') }}">购物车{% if cart_count %}<span class="badge">{{ cart_count }}</span>{% endif %}</a>
+      {% if current_user %}
+        <a href="{{ url_for('shop.me') }}">我的</a>
+        {% if current_user.is_admin %}<a class="admin-entry" href="{{ url_for('admin.dashboard') }}">后台</a>{% endif %}
+        <a href="{{ url_for('auth.logout') }}">退出</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">登录</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flashes">
+          {% for cat, msg in messages %}
+            <div class="flash flash-{{ cat }}">{{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div>{{ shop.name }} · {{ shop.hours }}</div>
+    <div class="muted">{{ shop.address }} · {{ shop.phone }}</div>
+  </footer>
+</body>
+</html>

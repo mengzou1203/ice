@@ -1,0 +1,23 @@
+{% extends "admin/base_admin.html" %}
+{% block content %}
+<div class="head-row">
+  <h2 class="section-title">VIP 套餐管理</h2>
+  <a class="btn btn-primary btn-small" href="{{ url_for('admin.vip_plan_new') }}">+ 新增套餐</a>
+</div>
+
+<table class="data-table">
+  <thead><tr><th>名称</th><th>价格</th><th>天数</th><th>说明</th><th>状态</th><th></th></tr></thead>
+  <tbody>
+    {% for p in plans %}
+      <tr class="{% if not p.is_active %}row-off{% endif %}">
+        <td>{{ p.name }}</td>
+        <td>¥{{ '%.2f'|format(p.price) }}</td>
+        <td>{{ p.duration_days }}</td>
+        <td class="muted">{{ p.description }}</td>
+        <td>{{ '启用' if p.is_active else '停用' }}</td>
+        <td><a class="btn btn-small btn-ghost" href="{{ url_for('admin.vip_plan_edit', plan_id=p.id) }}">编辑</a></td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

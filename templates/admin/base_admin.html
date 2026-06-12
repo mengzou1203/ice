@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}后台 · {{ shop.name }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="admin-body">
+  <header class="topbar admin-topbar">
+    <a class="brand" href="{{ url_for('admin.dashboard') }}">🛠️ {{ shop.name }} 后台</a>
+    <nav class="topnav">
+      <a href="{{ url_for('admin.dashboard') }}">概览</a>
+      <a href="{{ url_for('admin.orders') }}">订单</a>
+      <a href="{{ url_for('admin.products') }}">商品</a>
+      <a href="{{ url_for('admin.members') }}">会员</a>
+      <a href="{{ url_for('admin.vip_plans') }}">套餐</a>
+      <a href="{{ url_for('shop.home') }}">店铺前台</a>
+      <a href="{{ url_for('auth.logout') }}">退出</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flashes">
+          {% for cat, msg in messages %}
+            <div class="flash flash-{{ cat }}">{{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

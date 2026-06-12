@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}我的 · {{ shop.name }}{% endblock %}
+{% block content %}
+<h2 class="section-title">我的</h2>
+
+<div class="card pad profile">
+  <div class="avatar">{{ user.name[0] if user.name else '滑' }}</div>
+  <div>
+    <div class="profile-name">{{ user.name }}</div>
+    <div class="muted">{{ user.phone }}</div>
+  </div>
+</div>
+
+<div class="card pad">
+  {% if vip_active %}
+    <div class="vip-tag">🌟 会员有效，到期日 {{ user.vip_expire }}</div>
+  {% else %}
+    <p>您还不是会员。<a href="{{ url_for('shop.vip') }}">立即开通 →</a></p>
+  {% endif %}
+  <p class="muted">已完成订单：{{ order_count }} 笔</p>
+</div>
+
+<div class="me-links">
+  <a class="btn btn-ghost btn-block" href="{{ url_for('shop.orders') }}">我的订单</a>
+  <a class="btn btn-ghost btn-block" href="{{ url_for('shop.vip') }}">会员中心</a>
+</div>
+
+{% if vip_records %}
+  <h3 class="section-title">会员记录</h3>
+  <div class="cart-list">
+    {% for r in vip_records %}
+      <div class="cart-row">
+        <div class="cart-info">
+          <div class="cart-name">{{ r.plan_name or '套餐' }}</div>
+          <div class="muted">{{ r.start_date }} → {{ r.end_date }}</div>
+        </div>
+        <span class="cart-subtotal">¥{{ '%.2f'|format(r.amount) }}</span>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

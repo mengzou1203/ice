@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}购物车 · {{ shop.name }}{% endblock %}
+{% block content %}
+<h2 class="section-title">购物车</h2>
+
+{% if not lines %}
+  <p class="muted">购物车是空的。</p>
+  <a class="btn btn-primary" href="{{ url_for('shop.products') }}">去逛逛</a>
+{% else %}
+  <form method="post" action="{{ url_for('shop.cart_update') }}">
+    <div class="cart-list">
+      {% for ln in lines %}
+        <div class="cart-row">
+          <span class="cart-emoji">{{ ln.product.emoji }}</span>
+          <div class="cart-info">
+            <div class="cart-name">{{ ln.product.name }}</div>
+            <div class="muted">¥{{ '%.2f'|format(ln.unit) }} / 件</div>
+          </div>
+          <input class="qty-input" type="number" name="qty_{{ ln.product.id }}"
+                 value="{{ ln.qty }}" min="0"
+                 {% if ln.product.stock > 0 %}max="{{ ln.product.stock }}"{% endif %}>
+          <span class="cart-subtotal">¥{{ '%.2f'|format(ln.subtotal) }}</span>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="cart-foot">
+      <button class="btn btn-ghost btn-small" type="submit">更新数量</button>
+      <span class="cart-total">合计：<b>¥{{ '%.2f'|format(total) }}</b></span>
+    </div>
+  </form>
+
+  {% if vip_active %}<p class="vip-tag">🌟 已按会员价计算</p>{% endif %}
+
+  <div class="cart-actions">
+    <a class="btn btn-primary btn-block" href="{{ url_for('shop.checkout') }}">去结算</a>
+  </div>
+{% endif %}
+{% endblock %}

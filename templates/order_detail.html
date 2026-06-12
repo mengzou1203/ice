@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}订单 #{{ o.id }} · {{ shop.name }}{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('shop.orders') }}">← 我的订单</a>
+<h2 class="section-title">订单 #{{ o.id }}</h2>
+
+{% set status_map = {'pending':'待付款','paid':'已完成','cancelled':'已取消'} %}
+<div class="status-banner status-{{ o.status }}">
+  状态：{{ status_map[o.status] }}
+</div>
+
+{% if o.status == 'pending' %}
+  <div class="code-box">
+    <div class="code-label">到店出示此核销码付款</div>
+    <div class="code">{{ o.pickup_code }}</div>
+    <div class="muted">应付 ¥{{ '%.2f'|format(o.total) }}（{{ '会员开通' if o.type=='vip' else '商品订单' }}）</div>
+  </div>
+{% endif %}
+
+{% if o.type == 'vip' and plan %}
+  <div class="card pad">
+    <h3>{{ plan.name }}</h3>
+    <p>{{ plan.description }}</p>
+    <p>有效期：{{ plan.duration_days }} 天 · ¥{{ '%.2f'|format(o.total) }}</p>
+  </div>
+{% else %}
+  <div class="cart-list">
+    {% for it in items %}
+      <div class="cart-row">
+        <div class="cart-info">
+          <div class="cart-name">{{ it.name_snapshot }}</div>
+          <div class="muted">¥{{ '%.2f'|format(it.price_snapshot) }} × {{ it.qty }}</div>
+        </div>
+        <span class="cart-subtotal">¥{{ '%.2f'|format(it.price_snapshot * it.qty) }}</span>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="checkout-total">合计：<b>¥{{ '%.2f'|format(o.total) }}</b></div>
+<p class="muted">下单时间：{{ o.created_at }}{% if o.paid_at %} · 完成时间：{{ o.paid_at }}{% endif %}</p>
+{% if o.note %}<p class="muted">备注：{{ o.note }}</p>{% endif %}
+
+{% if o.status == 'pending' %}
+  <form method="post" action="{{ url_for('shop.order_cancel', oid=o.id) }}"
+        onsubmit="return confirm('确定取消该订单？');">
+    <button class="btn btn-ghost btn-small">取消订单</button>
+  </form>
+{% endif %}
+{% endblock %}
